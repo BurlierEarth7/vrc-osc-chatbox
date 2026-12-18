@@ -1,20 +1,20 @@
 use std::{
     path::PathBuf,
     sync::{
-        mpsc::{channel, RecvTimeoutError},
         Arc,
+        mpsc::{RecvTimeoutError, channel},
     },
     thread,
     time::Duration,
 };
 
 use arc_swap::ArcSwap;
-use notify::{event, RecommendedWatcher, RecursiveMode, Watcher};
+use notify::{RecommendedWatcher, RecursiveMode, Watcher, event};
 
 use crate::{constants, util::config::Config};
 
 /// Watch a configuration file for changes
-/// 
+///
 /// * path - The path of the file
 /// * config - How to store the config
 pub fn watch_config(
@@ -62,9 +62,7 @@ pub fn watch_config(
             }
 
             match event.kind {
-                event::EventKind::Modify(_)
-                | event::EventKind::Create(_) => {
-
+                event::EventKind::Modify(_) | event::EventKind::Create(_) => {
                     // Debounce
                     loop {
                         match rx.recv_timeout(Duration::from_millis(constants::DEBOUNCE_TIMEOUT)) {

@@ -9,7 +9,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::util::{error::AppError, mode::Mode};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Config {
     #[serde(deserialize_with = "default_on_error")]
@@ -64,7 +64,7 @@ impl Default for Config {
             swap_message: "Now Playing: {{title}} - {{artist}}".into(),
             send_immediately: true,
             notify_on_send: false,
-            date_format: "+%c".into()
+            date_format: "+%c".into(),
         }
     }
 }
@@ -100,20 +100,22 @@ impl Config {
 
     // Write user TOML config
     fn write(&self, path: &Path) -> Result<(), AppError> {
-        // Create configuration directory
         if let Some(parent) = path.parent() {
-            eprintln!("No configuration detected!");
-            println!(
-                "A default configuration has been generated at: {}",
-                Self::config_path().to_string_lossy()
-            );
             fs::create_dir_all(parent)?;
         }
 
-        // Write to config
         let toml = toml::to_string_pretty(self)?;
-        fs::write(path, toml)?;
+
+        let temp_path = path.with_extension("toml.tmp");
+
+        fs::write(&temp_path, toml)?;
+        fs::rename(&temp_path, path)?;
+
         Ok(())
+    }
+
+    pub fn save(&self) -> Result<(), AppError> {
+        self.write(&Self::config_path())
     }
 
     // Get expected config path

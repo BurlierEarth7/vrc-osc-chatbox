@@ -17,11 +17,10 @@ impl OnChange {
 
 impl ModeHandler for OnChange {
     fn tick(&mut self, client: &OscClient, config: &Config) -> Result<(), AppError> {
-        let current =
-            match MessageFormatter::format(config,  &config.swap_message)? {
-                Some(msg) => msg,
-                None => return Ok(()),
-            };
+        let current = match MessageFormatter::format(config, &config.swap_message)? {
+            Some(msg) => msg,
+            None => return Ok(()),
+        };
 
         let changed = match &self.last_track {
             Some(prev) if prev == &current => false,

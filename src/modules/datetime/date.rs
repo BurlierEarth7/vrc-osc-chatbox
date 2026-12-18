@@ -22,12 +22,10 @@ impl Date {
 
     pub fn check_has_date() -> Result<(), String> {
         HAS_DATE
-            .get_or_init(
-                || match Command::new("date").arg("--version").output() {
-                    Ok(_) => Ok(()),
-                    Err(_) => Err("date is not installed, or is not in your PATH.".into()),
-                },
-            )
+            .get_or_init(|| match Command::new("date").arg("--version").output() {
+                Ok(_) => Ok(()),
+                Err(_) => Err("date is not installed, or is not in your PATH.".into()),
+            })
             .clone()
     }
 }

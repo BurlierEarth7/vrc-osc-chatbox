@@ -1,3 +1,4 @@
+mod gui;
 use arc_swap::ArcSwap;
 use notify::RecommendedWatcher;
 use std::sync::Arc;
@@ -13,49 +14,26 @@ use crate::util::watcher::watch_config;
 mod modules;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-
-    if let Err(_) = player::check_has_playerctl() {
+    if player::check_has_playerctl().is_err() {
         eprintln!("WARNING: Playerctl is not installed, no commands using it will work!");
     }
 
-    if let Err(_) = modules::datetime::date::Date::check_has_date() {
+    if modules::datetime::date::Date::check_has_date().is_err() {
         eprintln!("WARNING: date is not installed, no commands using it will work!");
     }
 
-    let mut app = App::new()?;
+    let mut runtime = RuntimeApp::new()?;
 
-    loop {
-        let config = app.config.load_full();
-
-        let client = app
-            .state
-            .client
-            .as_ref()
-            .expect("client should be initialized");
-
-        match config.display_mode {
-            util::mode::Mode::Sync => {
-                app.handlers.interval.tick(client, &config)?;
-            }
-            util::mode::Mode::Swap => {
-                app.handlers.on_change.tick(client, &config)?;
-            }
+    std::thread::spawn(move || {
+        if let Err(error) = runtime.run() {
+            eprintln!("Backend runtime stopped: {error}");
         }
+    });
 
-        let sleep_duration = match config.display_mode {
-            util::mode::Mode::Sync => {
-                std::time::Duration::from_secs(config.sync_refresh_interval_seconds)
-            }
-            _ => {
-                // event-driven modes should not be delayed
-                std::time::Duration::from_millis(100)
-            }
-        };
+    gui::app::run();
 
-        std::thread::sleep(sleep_duration);
-    }
+    Ok(())
 }
-
 
 struct RuntimeState {
     client: Option<OscClient>,
@@ -66,14 +44,14 @@ struct Handlers {
     on_change: Box<dyn ModeHandler + Send>,
 }
 
-struct App {
+struct RuntimeApp {
     config: Arc<ArcSwap<Config>>,
     state: RuntimeState,
     handlers: Handlers,
     _watcher: RecommendedWatcher,
 }
 
-impl App {
+impl RuntimeApp {
     fn new() -> Result<Self, Box<dyn std::error::Error>> {
         let config = Arc::new(ArcSwap::from_pointee(Config::load_or_default()));
         let watcher = watch_config(Config::config_path(), config.clone())?;
@@ -91,5 +69,38 @@ impl App {
             },
             _watcher: watcher,
         })
+    }
+
+    fn run(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        loop {
+            let config = self.config.load_full();
+
+            let client = self
+                .state
+                .client
+                .as_ref()
+                .expect("client should be initialized");
+
+            match config.display_mode {
+                util::mode::Mode::Sync => {
+                    self.handlers.interval.tick(client, &config)?;
+                }
+                util::mode::Mode::Swap => {
+                    self.handlers.on_change.tick(client, &config)?;
+                }
+            }
+
+            let sleep_duration = match config.display_mode {
+                util::mode::Mode::Sync => {
+                    std::time::Duration::from_secs(config.sync_refresh_interval_seconds)
+                }
+                _ => {
+                    // event-driven modes should not be delayed
+                    std::time::Duration::from_millis(100)
+                }
+            };
+
+            std::thread::sleep(sleep_duration);
+        }
     }
 }

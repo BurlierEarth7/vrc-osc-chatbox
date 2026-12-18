@@ -72,7 +72,7 @@ fn query_players(players: &str, args: &[&str], cmd_name: &str) -> Result<String,
 pub fn list_players() -> Result<Vec<String>, AppError> {
     if let Err(e) = check_has_playerctl() {
         eprintln!("{e}");
-        return Ok(vec![])
+        return Ok(vec![]);
     }
     let output = Command::new("playerctl").arg("-l").output()?;
 
