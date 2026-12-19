@@ -164,7 +164,7 @@ impl ConfigView {
                         }
                         Err(_) => {
                             this.host_address_error =
-                                Some("Enter a valid socket address (e.g. 0.0.0.0:8080)".into());
+                                Some("Enter a valid host address (e.g. 127.0.0.1:9000)".into());
                         }
                     }
 
