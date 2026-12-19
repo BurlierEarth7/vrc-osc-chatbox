@@ -4,6 +4,10 @@ use gpui_kit::{
     *,
 };
 
+const WIDTH_PX: f32 = 1200.0;
+const HEIGHT_PX: f32 = 980.0;
+const TITLE: &str = "VRChat OSC Chatbox Config Editor";
+
 pub fn run() {
     application().with_assets(assets::Assets).run(|cx| {
         init(cx);
@@ -29,7 +33,22 @@ pub fn run() {
         //     }
         // }
 
-        open_window(WindowOptions::default(), cx, |window, cx| {
+        let window_options = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(Bounds {
+                origin: Point::default(),
+                size: Size {
+                    width: px(WIDTH_PX),
+                    height: px(HEIGHT_PX),
+                },
+            })),
+            titlebar: Some(TitlebarOptions {
+                title: Some(TITLE.into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+
+        open_window(window_options, cx, |window, cx| {
             // Initial synchronization.
             Theme::sync_system_appearance(Some(window), cx);
 
