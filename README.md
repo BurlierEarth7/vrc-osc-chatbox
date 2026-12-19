@@ -89,4 +89,4 @@ notify_on_send = false
 ---
 
 >[!CAUTION]
-> This project was created with the **assistance** of generative AI as an introduction to Rust, and to OSC. Due to this, bugs may be present. This project should ***NOT*** be used in production code, and instead should be a demonstration of OSC capabilities using Rust. All code has been manually written by a human, AI was only used to learn key Rust and OSC concepts.
+> This project was created with the **assistance** of generative AI as an introduction to Rust, and to OSC. Due to this, bugs may be present. This project should ***NOT*** be used in production code, and instead should be a demonstration of OSC capabilities using Rust. All code (Excluding the front-end GUI) has been manually written by a human, AI was only used to learn key Rust and OSC concepts.
