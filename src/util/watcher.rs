@@ -39,12 +39,7 @@ pub fn watch_config(
 
     // Loop until file events are received
     thread::spawn(move || {
-        loop {
-            // Event caught
-            let Ok(res) = rx.recv() else {
-                break;
-            };
-
+        while let Ok(res) = rx.recv() {
             // Invalid event
             let Ok(event) = res else {
                 continue;

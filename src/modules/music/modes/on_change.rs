@@ -22,10 +22,7 @@ impl ModeHandler for OnChange {
             None => return Ok(()),
         };
 
-        let changed = match &self.last_track {
-            Some(prev) if prev == &current => false,
-            _ => true,
-        };
+        let changed = !matches!(&self.last_track, Some(prev) if prev == &current);
 
         if !changed {
             return Ok(()); // nothing to do
